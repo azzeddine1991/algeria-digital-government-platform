@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Building2, Search } from "lucide-react";
+import { Building2, Search, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function Header() {
@@ -10,6 +10,14 @@ export default function Header() {
       <div className="container mx-auto px-4 py-6">
         <div className="flex items-center justify-between">
           <div className="flex gap-4">
+            <Button
+              variant="secondary"
+              onClick={() => navigate("/chat")}
+              className="bg-white text-emerald-600 hover:bg-emerald-50"
+            >
+              <MessageCircle className="ml-2 h-4 w-4" />
+              المساعد الذكي
+            </Button>
             <Button
               variant="secondary"
               onClick={() => navigate("/track")}
