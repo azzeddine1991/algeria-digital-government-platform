@@ -35,6 +35,7 @@ const BROWSER = typeof globalThis === "object" && ("window" in globalThis);
 export class Client {
     public readonly chat: chat.ServiceClient
     public readonly institution: institution.ServiceClient
+    public readonly rating: rating.ServiceClient
     public readonly request: request.ServiceClient
     private readonly options: ClientOptions
     private readonly target: string
@@ -52,6 +53,7 @@ export class Client {
         const base = new BaseClient(this.target, this.options)
         this.chat = new chat.ServiceClient(base)
         this.institution = new institution.ServiceClient(base)
+        this.rating = new rating.ServiceClient(base)
         this.request = new request.ServiceClient(base)
     }
 
@@ -156,6 +158,45 @@ export namespace institution {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/institutions/categories`, {method: "GET", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_institution_categories_listCategories>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import { getAll as api_rating_get_all_getAll } from "~backend/rating/get_all";
+import { getByInstitution as api_rating_get_by_institution_getByInstitution } from "~backend/rating/get_by_institution";
+import { submit as api_rating_submit_submit } from "~backend/rating/submit";
+
+export namespace rating {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.getAll = this.getAll.bind(this)
+            this.getByInstitution = this.getByInstitution.bind(this)
+            this.submit = this.submit.bind(this)
+        }
+
+        public async getAll(): Promise<ResponseType<typeof api_rating_get_all_getAll>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/ratings/all`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_rating_get_all_getAll>
+        }
+
+        public async getByInstitution(params: { institutionId: number }): Promise<ResponseType<typeof api_rating_get_by_institution_getByInstitution>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/ratings/institution/${encodeURIComponent(params.institutionId)}`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_rating_get_by_institution_getByInstitution>
+        }
+
+        public async submit(params: RequestType<typeof api_rating_submit_submit>): Promise<ResponseType<typeof api_rating_submit_submit>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/ratings`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_rating_submit_submit>
         }
     }
 }

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Header from "../components/Header";
+import RatingDisplay from "../components/RatingDisplay";
 
 export default function InstitutionPage() {
   const { id } = useParams<{ id: string }>();
@@ -15,6 +16,14 @@ export default function InstitutionPage() {
     queryKey: ["institution", id],
     queryFn: async () => {
       const res = await backend.institution.get({ id: Number(id) });
+      return res;
+    },
+  });
+
+  const { data: rating } = useQuery({
+    queryKey: ["rating", id],
+    queryFn: async () => {
+      const res = await backend.rating.getByInstitution({ institutionId: Number(id) });
       return res;
     },
   });
@@ -58,9 +67,18 @@ export default function InstitutionPage() {
           <h1 className="text-4xl font-bold text-emerald-900 text-right mb-2">
             {institution.nameAr}
           </h1>
-          <p className="text-xl text-gray-600 text-right mb-6">
+          <p className="text-xl text-gray-600 text-right mb-4">
             {institution.nameFr}
           </p>
+          {rating && rating.totalRatings > 0 && (
+            <div className="flex justify-end mb-6">
+              <RatingDisplay
+                rating={rating.averageRating}
+                totalRatings={rating.totalRatings}
+                size="lg"
+              />
+            </div>
+          )}
 
           <p className="text-lg text-gray-700 text-right mb-8">
             {institution.descriptionAr}

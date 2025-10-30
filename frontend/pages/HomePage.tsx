@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Header from "../components/Header";
+import RatingDisplay from "../components/RatingDisplay";
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
@@ -29,6 +30,14 @@ export default function HomePage() {
         search: search || undefined,
       });
       return res.institutions;
+    },
+  });
+
+  const { data: ratingsData } = useQuery({
+    queryKey: ["ratings"],
+    queryFn: async () => {
+      const res = await backend.rating.getAll();
+      return res.ratings;
     },
   });
 
@@ -97,6 +106,13 @@ export default function HomePage() {
                     <CardDescription className="text-right text-sm text-gray-500">
                       {institution.nameFr}
                     </CardDescription>
+                    <div className="mt-2 flex justify-end">
+                      <RatingDisplay
+                        rating={ratingsData?.find((r) => r.institutionId === institution.id)?.averageRating || 0}
+                        totalRatings={ratingsData?.find((r) => r.institutionId === institution.id)?.totalRatings}
+                        size="sm"
+                      />
+                    </div>
                   </CardHeader>
                   <CardContent>
                     <p className="text-right text-gray-700 mb-4 line-clamp-2">

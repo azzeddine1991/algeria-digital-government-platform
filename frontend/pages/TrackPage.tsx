@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Header from "../components/Header";
+import RatingDialog from "../components/RatingDialog";
 
 export default function TrackPage() {
   const [searchParams] = useSearchParams();
@@ -19,6 +20,7 @@ export default function TrackPage() {
   const [searchedNumber, setSearchedNumber] = useState(
     searchParams.get("number") || ""
   );
+  const [showRatingDialog, setShowRatingDialog] = useState(false);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["track", searchedNumber],
@@ -31,6 +33,15 @@ export default function TrackPage() {
     },
     enabled: !!searchedNumber,
   });
+
+  useEffect(() => {
+    if (data && data.request.status === "completed") {
+      const hasRated = localStorage.getItem(`rated_${data.request.id}`);
+      if (!hasRated) {
+        setTimeout(() => setShowRatingDialog(true), 500);
+      }
+    }
+  }, [data]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,9 +148,21 @@ export default function TrackPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <Badge className={getStatusInfo(data.request.status).color}>
-                    {getStatusInfo(data.request.status).label}
-                  </Badge>
+                  <div className="space-y-2">
+                    <Badge className={getStatusInfo(data.request.status).color}>
+                      {getStatusInfo(data.request.status).label}
+                    </Badge>
+                    {data.request.status === "completed" && (
+                      <Button
+                        onClick={() => setShowRatingDialog(true)}
+                        variant="outline"
+                        size="sm"
+                        className="block"
+                      >
+                        قيّم الخدمة
+                      </Button>
+                    )}
+                  </div>
                   <div className="text-right">
                     <CardTitle className="text-2xl mb-1">
                       {data.serviceName}
@@ -208,6 +231,19 @@ export default function TrackPage() {
               </CardContent>
             </Card>
           </div>
+        )}
+
+        {data && (
+          <RatingDialog
+            open={showRatingDialog}
+            onClose={() => {
+              setShowRatingDialog(false);
+              localStorage.setItem(`rated_${data.request.id}`, "true");
+            }}
+            requestId={data.request.id}
+            institutionId={data.request.institutionId}
+            institutionName={data.institutionName}
+          />
         )}
       </main>
     </div>

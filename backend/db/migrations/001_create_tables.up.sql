@@ -48,6 +48,16 @@ CREATE TABLE request_updates (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE ratings (
+  id BIGSERIAL PRIMARY KEY,
+  institution_id BIGINT NOT NULL REFERENCES institutions(id) ON DELETE CASCADE,
+  request_id BIGINT NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
+  rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 10),
+  comment TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(request_id)
+);
+
 INSERT INTO institutions (name_ar, name_fr, description_ar, description_fr, category, address, phone, email, website) VALUES
 ('وزارة الداخلية والجماعات المحلية', 'Ministere de l''Interieur', 'ادارة الشؤون الداخلية والامنية والجماعات المحلية', 'Gestion des affaires interieures et securitaires', 'وزارة', 'الجزائر العاصمة', '+213 21 73 23 40', 'contact@interieur.gov.dz', 'https://www.interieur.gov.dz'),
 ('وزارة العدل', 'Ministere de la Justice', 'الاشراف على المحاكم والنيابات العامة', 'Supervision des tribunaux et parquets', 'وزارة', 'الجزائر العاصمة', '+213 21 73 25 20', 'contact@mjustice.dz', 'https://www.mjustice.dz'),
@@ -168,3 +178,47 @@ INSERT INTO services (institution_id, name_ar, name_fr, description_ar, descript
 (6, 'فتح حساب بريدي', 'Compte postal', 'فتح حساب بريدي جديد', 'Ouverture d''un compte postal', ARRAY['بطاقة تعريف', 'صورة شمسية', 'إثبات إقامة'], 'فوري'),
 (7, 'طلب التعويض الصحي', 'Remboursement médical', 'طلب التعويض عن المصاريف الطبية', 'Demande de remboursement de frais médicaux', ARRAY['فواتير طبية', 'وصفة طبية', 'بطاقة شفاء'], '15 يوم عمل'),
 (8, 'التسجيل كطالب عمل', 'Inscription demandeur d''emploi', 'التسجيل في الوكالة الوطنية للتشغيل', 'Inscription à l''ANEM', ARRAY['بطاقة تعريف', 'الشهادات الدراسية', 'سيرة ذاتية'], 'فوري');
+
+INSERT INTO ratings (institution_id, request_id, rating, comment) VALUES
+(1, 1, 9, 'خدمة ممتازة وسريعة'),
+(1, 2, 10, 'خدمة رائعة جدا'),
+(1, 3, 8, 'خدمة جيدة'),
+(2, 4, 4, 'خدمة بطيئة'),
+(2, 5, 3, 'خدمة سيئة للاسف'),
+(3, 6, 7, 'خدمة مقبولة'),
+(3, 7, 6, 'يمكن تحسينها'),
+(4, 8, 9, 'خدمة ممتازة'),
+(5, 9, 10, 'خدمة رائعة'),
+(6, 10, 5, 'خدمة متوسطة'),
+(7, 11, 8, 'خدمة جيدة جدا'),
+(8, 12, 9, 'خدمة سريعة وفعالة'),
+(29, 13, 10, 'خدمة احترافية'),
+(29, 14, 9, 'خدمة ممتازة'),
+(30, 15, 2, 'خدمة ضعيفة جدا'),
+(30, 16, 3, 'تحتاج تحسين كبير'),
+(31, 17, 6, 'خدمة عادية'),
+(32, 18, 8, 'خدمة جيدة'),
+(33, 19, 7, 'خدمة مقبولة'),
+(34, 20, 9, 'خدمة ممتازة');
+
+INSERT INTO requests (id, institution_id, service_id, citizen_name, citizen_email, citizen_phone, national_id, description, status, tracking_number) VALUES
+(1, 1, 1, 'احمد بن علي', 'ahmed@email.dz', '0555000001', '1234567890', 'طلب بطاقة تعريف', 'completed', 'TRK-2025-001'),
+(2, 1, 1, 'فاطمة بن محمد', 'fatima@email.dz', '0555000002', '1234567891', 'طلب بطاقة تعريف', 'completed', 'TRK-2025-002'),
+(3, 1, 2, 'محمد بن احمد', 'mohamed@email.dz', '0555000003', '1234567892', 'طلب جواز سفر', 'completed', 'TRK-2025-003'),
+(4, 2, 3, 'سارة بن علي', 'sara@email.dz', '0555000004', '1234567893', 'طلب صحيفة سوابق', 'completed', 'TRK-2025-004'),
+(5, 2, 3, 'خالد بن محمد', 'khaled@email.dz', '0555000005', '1234567894', 'طلب صحيفة سوابق', 'completed', 'TRK-2025-005'),
+(6, 3, 4, 'امينة بن احمد', 'amina@email.dz', '0555000006', '1234567895', 'طلب بطاقة شفاء', 'completed', 'TRK-2025-006'),
+(7, 3, 4, 'رشيد بن علي', 'rachid@email.dz', '0555000007', '1234567896', 'طلب بطاقة شفاء', 'completed', 'TRK-2025-007'),
+(8, 4, 1, 'ليلى بن محمد', 'leila@email.dz', '0555000008', '1234567897', 'طلب معلومات', 'completed', 'TRK-2025-008'),
+(9, 5, 1, 'كريم بن احمد', 'karim@email.dz', '0555000009', '1234567898', 'طلب معلومات', 'completed', 'TRK-2025-009'),
+(10, 6, 5, 'نادية بن علي', 'nadia@email.dz', '0555000010', '1234567899', 'فتح حساب بريدي', 'completed', 'TRK-2025-010'),
+(11, 7, 6, 'ياسين بن محمد', 'yassine@email.dz', '0555000011', '1234567800', 'طلب تعويض', 'completed', 'TRK-2025-011'),
+(12, 8, 7, 'سمية بن احمد', 'soumia@email.dz', '0555000012', '1234567801', 'تسجيل طالب عمل', 'completed', 'TRK-2025-012'),
+(13, 29, 1, 'عبد الله بن علي', 'abdallah@email.dz', '0555000013', '1234567802', 'طلب خدمة', 'completed', 'TRK-2025-013'),
+(14, 29, 1, 'حنان بن محمد', 'hanan@email.dz', '0555000014', '1234567803', 'طلب خدمة', 'completed', 'TRK-2025-014'),
+(15, 30, 1, 'عمر بن احمد', 'omar@email.dz', '0555000015', '1234567804', 'طلب خدمة', 'completed', 'TRK-2025-015'),
+(16, 30, 1, 'مريم بن علي', 'mariam@email.dz', '0555000016', '1234567805', 'طلب خدمة', 'completed', 'TRK-2025-016'),
+(17, 31, 1, 'سعيد بن محمد', 'said@email.dz', '0555000017', '1234567806', 'طلب خدمة', 'completed', 'TRK-2025-017'),
+(18, 32, 1, 'زينب بن احمد', 'zineb@email.dz', '0555000018', '1234567807', 'طلب خدمة', 'completed', 'TRK-2025-018'),
+(19, 33, 1, 'طارق بن علي', 'tarek@email.dz', '0555000019', '1234567808', 'طلب خدمة', 'completed', 'TRK-2025-019'),
+(20, 34, 1, 'هدى بن محمد', 'houda@email.dz', '0555000020', '1234567809', 'طلب خدمة', 'completed', 'TRK-2025-020');
